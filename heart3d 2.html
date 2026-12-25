@@ -1,0 +1,16 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Для тебя</title><style>*{margin:0}body{background:#000;overflow:hidden}canvas{display:block;width:100vw;height:100dvh}</style><canvas id="c"></canvas><script>
+const c=document.querySelector('canvas'),g=c.getContext('2d');let w,h,S;function resize(){w=innerWidth;h=innerHeight;let d=Math.min(devicePixelRatio||1,2);c.width=w*d;c.height=h*d;g.setTransform(d,0,0,d,0,0);S=Math.min(w/2.95,h/2.6)}onresize=resize;resize();
+let seed=32;function R(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}const pi=Math.PI,words=[],feathers=[],stars=[];
+function outline(t){return [16*Math.sin(t)**3/17,(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/17]}
+// Several rounded layers of the heart, with words on its surface.
+for(let i=0;i<620;i++){let t=R()*2*pi,[x,y]=outline(t),r=Math.sqrt(R()),side=R()<.5?1:-1;words.push({x:x*r*.69,y:(y*r+.08)*.69,z:side*.25*Math.sqrt(1-r*r),phase:R()*6.28,delay:R()*.9+(1-r)*.55,size:.025+R()*.014})}
+function bez(a,b,c,d,t){let u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d}
+for(let side of [-1,1])for(let f=0;f<14;f++)for(let j=0;j<90;j++){let k=f/13,t=R();feathers.push({side,x:bez(.46,.78,1.22,1.37-.58*k,t),y:bez(.03+.18*k,.05+.25*k,.18-.38*k,.68-1.1*k,t)+(R()-.5)*.045,phase:R()*6.28,delay:R()*.6+.8*t})}
+for(let i=0;i<100;i++)stars.push({x:(R()-.5)*2.8,y:(R()-.5)*1.8,p:R()*6.28});
+function clamp(x){return Math.max(0,Math.min(1,x))}function ease(x){x=clamp(x);return x*x*(3-2*x)}
+function dot(x,y,r,a){g.fillStyle=`rgba(255,${90+Math.floor(85*a)},220,${a})`;g.beginPath();g.arc(x,y,r,0,2*pi);g.fill()}
+let start=performance.now();function frame(now){let t=(now-start)/1000;g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,w,h);g.save();g.translate(w/2,h/2);g.globalCompositeOperation='lighter';let angle=.48*Math.sin(t*.7)+t*.28,co=Math.cos(angle),si=Math.sin(angle),pulse=1+.025*Math.sin(t*3.2);function project(x,y,z){let xx=x*co+z*si,zz=-x*si+z*co,pr=2.8/(2.8-zz);return [xx*pr*S*pulse,-y*pr*S*pulse,pr,zz]}
+for(let p of stars){let a=(.25+.22*Math.sin(t*1.6+p.p))*ease(t/2);dot(p.x*S,-p.y*S,.003*S,a)}
+let flap=.12*Math.sin(t*2.1);for(let p of feathers){let a=ease((t-.8-p.delay)/1.8)*(.48+.32*Math.sin(t*2+p.phase));if(!a)continue;let x=p.x,y=p.y+flap*(p.x-.46);let [xx,yy]=project(p.side*x,y,0);dot(xx,yy,.0035*S,a)}
+let drawn=[];for(let p of words){let a=ease((t-p.delay)/2.3);if(a<=0)continue;let q=project(p.x,p.y,p.z);drawn.push({p,q,a})}drawn.sort((a,b)=>a.q[3]-b.q[3]);g.textAlign='center';g.textBaseline='middle';for(let {p,q,a} of drawn){let [x,y,pr,z]=q;g.font=`600 ${Math.max(3,p.size*S*pr*pulse)}px Arial`;g.fillStyle=`rgba(255,${90+Math.floor(60*(.5+.5*Math.sin(t*2+p.phase)))},185,${a*(.65+.25*Math.sin(t*2+p.phase))})`;g.fillText('я тебя люблю',x,y)}g.restore();requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script></html>
