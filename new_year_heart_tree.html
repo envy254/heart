@@ -4,42 +4,67 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>С Новым годом, котёнок ❤️</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020407;color:#fff;font-family:Georgia,serif}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020609;color:#fff;font-family:Georgia,serif}
 canvas{display:block;width:100vw;height:100vh}
-#hint{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse,#10201d,#020407 68%);z-index:2;transition:opacity 1s}
-#hint .envelope{font-size:clamp(54px,16vw,90px);filter:drop-shadow(0 0 18px #ff5b83);animation:pulse 1.5s infinite}
-#hint button{margin-top:24px;border:1px solid #e6c46b;background:linear-gradient(135deg,#a67827,#f2d783);color:#251708;border-radius:30px;padding:14px 30px;font-size:19px;font-weight:bold;box-shadow:0 0 25px #d5a83b88}
-#hint p{color:#f7dca1;letter-spacing:1px;font-size:15px}
+#intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse at 50% 42%,#10251e,#020609 72%);z-index:2;transition:opacity 1s}
+.envelope{font-size:clamp(54px,16vw,90px);filter:drop-shadow(0 0 18px #ff5b83);animation:pulse 1.5s infinite}
+button{margin-top:24px;border:1px solid #e6c46b;background:linear-gradient(135deg,#a67827,#f2d783);color:#251708;border-radius:30px;padding:14px 30px;font-size:19px;font-weight:bold;box-shadow:0 0 25px #d5a83b88}
+p{color:#f7dca1;letter-spacing:1px;font-size:15px}
 @keyframes pulse{50%{transform:scale(1.12)}}
 </style></head>
 <body>
-<div id="hint"><div class="envelope">💌</div><p>Для тебя кое-что особенное</p><button id="open">Открыть ❤️</button></div>
+<div id="intro"><div class="envelope">💌</div><p>Для тебя кое-что особенное</p><button id="open">Открыть ❤️</button></div>
 <canvas id="c"></canvas>
 <script>
-const c=document.getElementById('c'),ctx=c.getContext('2d');let W,H,D,started=0,raf;
+const c=document.getElementById('c'),ctx=c.getContext('2d');let W,H,D,start=0,raf;
 function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;ctx.setTransform(D,0,0,D,0,0)}addEventListener('resize',resize);resize();
 const phrase='Я люблю тебя';
 function heart(x,y,s,a){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.globalAlpha=a;ctx.shadowBlur=22;ctx.shadowColor='#ff315d';ctx.fillStyle='#ff315d';ctx.beginPath();ctx.moveTo(0,12);ctx.bezierCurveTo(-52,-18,-28,-48,0,-25);ctx.bezierCurveTo(28,-48,52,-18,0,12);ctx.fill();ctx.restore()}
-function treePoint(row,col){let rows=38, u=row/rows, half=10+row*2.15;return {x:(col-half/2),y:row*1.0,half}}
 function draw(t){
-ctx.clearRect(0,0,W,H);let cx=W/2, scale=Math.min(W/430,H/720), top=H*.22, grow=Math.min(1,Math.max(0,(t-3)/10)), heartS=(.15+Math.min(1,t/5)*.85)*scale;
-ctx.save();ctx.translate(cx,top);ctx.scale(scale,scale);
-if(t>1)heart(0,-12,heartS/scale,Math.min(1,(t-1)/2));
-let rows=40, progress=grow*rows;
-for(let r=0;r<rows;r++){let count= Math.floor(4+r*1.25), visible=Math.max(0,Math.min(1,progress-r));if(visible<=0)continue;
-for(let j=0;j<count;j++){let q=count===1?0:j/(count-1)*2-1;let x=q*(18+r*3.1),y=28+r*7.0;
-let wob=Math.sin(r*2.1+j*1.7)*1.3;let alpha=visible*(.65+.35*Math.sin(t*2+r+j));
-ctx.font=(r%4===0?'bold 9px':'8px')+' Georgia';ctx.textAlign='center';ctx.shadowBlur=9;ctx.shadowColor='#49ffd0';ctx.fillStyle=`rgba(${100+Math.floor(35*Math.sin(j))},255,218,${alpha})`;ctx.fillText(phrase,x+wob,y);
-}}
-ctx.restore();
-// golden spiral garland wraps the tree after it has grown
-let garlandProgress=Math.max(0,Math.min(1,(t-13)/8));
-if(garlandProgress>0){ctx.save();ctx.translate(cx,top);ctx.scale(scale,scale);ctx.beginPath();let turns=3.4, steps=500, max=steps*garlandProgress;
-for(let i=0;i<=max;i++){let f=i/steps, y=32+f*270, width=8+f*120, x=Math.sin(f*turns*Math.PI*2)*width;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
-ctx.lineWidth=3.5;ctx.strokeStyle='#ffd45c';ctx.shadowColor='#ffb52e';ctx.shadowBlur=18;ctx.stroke();
-let f=garlandProgress, yy=32+f*270, xx=Math.sin(f*turns*Math.PI*2)*(8+f*120);ctx.beginPath();ctx.arc(xx,yy,4,0,Math.PI*2);ctx.fillStyle='#fff4ae';ctx.shadowBlur=25;ctx.fill();ctx.restore()}
-if(t>23){let a=Math.min(1,(t-23)/3);ctx.save();ctx.globalAlpha=a;ctx.textAlign='center';ctx.shadowColor='#ffcf79';ctx.shadowBlur=18;ctx.fillStyle='#fff0d0';ctx.font=`bold ${Math.max(20,Math.min(27,W/14))}px Georgia`;ctx.fillText('С новым годом, котенок ❤️',cx,H*.82);ctx.font=`${Math.max(22,Math.min(30,W/13))}px Georgia`;ctx.fillText('Люблю тебя.',cx,H*.87);ctx.restore()}
+ ctx.clearRect(0,0,W,H);
+ const cx=W/2, scale=Math.min(W/430,H/720), top=H*.205;
+ const grow=Math.max(0,Math.min(1,(t-2)/9));
+ ctx.save();ctx.translate(cx,top);ctx.scale(scale,scale);
+ // Heart appears first, then the narrow, balanced tree grows beneath it.
+ if(t>0.6)heart(0,-12,.82*Math.min(1,(t-.6)/2),Math.min(1,(t-.6)/1.5));
+ const rows=35, treeH=260, maxHalf=92;
+ for(let r=0;r<rows;r++){
+   const reveal=Math.max(0,Math.min(1,grow*rows-r));if(reveal<=0)continue;
+   const f=(r+1)/rows, half=maxHalf*f;
+   // Paired phrases on a perfectly mirrored grid; center phrase keeps the silhouette balanced.
+   const pairs=Math.max(1,Math.floor((half-5)/18));
+   const y=30+f*treeH;
+   for(let k=-pairs;k<=pairs;k++){
+     const x=(k/pairs)*half*.96;
+     const alpha=reveal*(.78+.22*Math.sin(t*2+r*.6+k));
+     ctx.save();ctx.globalAlpha=alpha;ctx.textAlign='center';ctx.textBaseline='middle';
+     ctx.font=(r%5===0?'bold 9px':'8.5px')+' Georgia';
+     ctx.shadowBlur=10;ctx.shadowColor='#54ffd1';ctx.fillStyle='#a9ffe7';
+     ctx.fillText(phrase,x,y);ctx.restore();
+   }
+ }
+ // Small warm star at the foot and faint trunk.
+ ctx.restore();
+ // Garland is a true helix: it travels around the cone, extending just outside its edges.
+ const gp=Math.max(0,Math.min(1,(t-11)/8));
+ if(gp>0){
+   ctx.save();ctx.translate(cx,top);ctx.scale(scale,scale);
+   const steps=620, turns=4.0, total=steps*gp;
+   ctx.beginPath();
+   for(let i=0;i<=total;i++){
+     const f=i/steps, y=40+f*250;
+     const coneR=12+f*98, angle=f*turns*Math.PI*2;
+     const x=Math.sin(angle)* (coneR+9);
+     if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+   }
+   ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';
+   ctx.strokeStyle='#ffd45c';ctx.shadowColor='#ffb52e';ctx.shadowBlur=17;ctx.stroke();
+   // glowing bulbs along the spiral
+   for(let j=0;j<18;j++){let f=j/18;if(f>gp)continue;let y=40+f*250,rad=12+f*98,ang=f*turns*Math.PI*2,x=Math.sin(ang)*(rad+9);ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fillStyle='#fff3ad';ctx.shadowBlur=18;ctx.shadowColor='#ffcf54';ctx.fill()}
+   ctx.restore();
+ }
+ if(t>21){const a=Math.min(1,(t-21)/2.5);ctx.save();ctx.globalAlpha=a;ctx.textAlign='center';ctx.shadowColor='#ffcf79';ctx.shadowBlur=18;ctx.fillStyle='#fff0d0';ctx.font=`bold ${Math.max(20,Math.min(27,W/14))}px Georgia`;ctx.fillText('С новым годом, котенок ❤️',cx,H*.82);ctx.font=`${Math.max(23,Math.min(31,W/13))}px Georgia`;ctx.fillText('Люблю тебя.',cx,H*.87);ctx.restore()}
 }
-function loop(now){let t=(now-started)/1000;draw(t);raf=requestAnimationFrame(loop)}
-document.getElementById('open').onclick=()=>{document.getElementById('hint').style.opacity=0;setTimeout(()=>document.getElementById('hint').remove(),1000);started=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)};
+function loop(now){draw((now-start)/1000);raf=requestAnimationFrame(loop)}
+document.getElementById('open').onclick=()=>{document.getElementById('intro').style.opacity=0;setTimeout(()=>document.getElementById('intro')?.remove(),1000);start=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)};
 </script></body></html>
